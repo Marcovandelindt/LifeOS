@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "Bash(docker-compose build *)",
+      "Bash(docker compose *)",
+      "Bash(docker version *)",
+      "Bash(docker info *)",
+      "Bash(make install *)",
+      "Bash(DOCKER_BUILDKIT=0 docker build --no-cache -t lifeos-debug ./docker/php)",
+      "Bash(docker-compose run *)",
+      "Bash(docker-compose up *)",
+      "Bash(docker-compose exec *)",
+      "Bash(git add *)"
+    ]
+  }
+}
