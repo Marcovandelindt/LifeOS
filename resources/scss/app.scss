@@ -7,5 +7,6 @@
 @use 'base/reset';
 @use 'base/global';
 @use 'layouts/app-layout';
+@use 'components/button';
 @use 'components/command-palette';
 @use 'modules/dashboard/dashboard';
