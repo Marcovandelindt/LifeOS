@@ -35,3 +35,5 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
+
+RUN chown -R www-data:www-data /var/www/html
