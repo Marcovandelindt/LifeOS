@@ -10,6 +10,7 @@ use App\Modules\Gaming\Enums\Platform;
 use App\Modules\Gaming\Enums\PlayMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -49,6 +50,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $released_on
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
+ * @property Collection<int, PlaySession> $sessions
+ * @property Collection<int, Trophy> $trophies
+ * @property Collection<int, Genre> $genres
  */
 #[Table('gaming_games')]
 final class Game extends Model

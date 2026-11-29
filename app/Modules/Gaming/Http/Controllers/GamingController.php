@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Gaming\Http\Controllers;
+
+use App\Modules\Gaming\Data\GameData;
+use App\Modules\Gaming\Data\PlaySessionData;
+use App\Modules\Gaming\Data\TrophyData;
+use App\Modules\Gaming\Enums\Platform;
+use App\Modules\Gaming\Models\Game;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class GamingController
+{
+    public function index(Request $request): Response
+    {
+        $platform = $request->query('platform');
+        $backlogStatus = $request->query('backlog_status');
+
+        $query = Game::query()->orderByDesc('last_played_on')->orderByDesc('hours');
+
+        if (is_string($platform) && $platform !== '') {
+            $query->where('platform', $platform);
+        }
+
+        if (is_string($backlogStatus) && $backlogStatus !== '') {
+            $query->where('backlog_status', $backlogStatus);
+        }
+
+        return Inertia::render('Gaming/Index', [
+            'games' => GameData::collect($query->get()),
+            'filters' => [
+                'platform' => $platform,
+                'backlogStatus' => $backlogStatus,
+            ],
+        ]);
+    }
+
+    public function show(string $id): Response
+    {
+        $game = Game::query()
+            ->with([
+                'trophies' => fn ($q) => $q->orderByRaw("CASE type WHEN 'platinum' THEN 0 WHEN 'gold' THEN 1 WHEN 'silver' THEN 2 ELSE 3 END"),
+                'sessions' => fn ($q) => $q->orderByDesc('started_at'),
+            ])
+            ->findOrFail($id);
+
+        return Inertia::render('Gaming/Show', [
+            'game' => GameData::from($game),
+            'trophies' => TrophyData::collect($game->trophies),
+            'sessions' => PlaySessionData::collect($game->sessions),
+        ]);
+    }
+
+    public function stats(): Response
+    {
+        $rows = DB::table('gaming_games')
+            ->selectRaw('platform, COUNT(*) as game_count, COALESCE(SUM(hours), 0) as total_hours')
+            ->groupBy('platform')
+            ->get();
+
+        $platformBreakdown = [];
+
+        foreach ($rows as $row) {
+            $data = (array) $row;
+            $platformRaw = $data['platform'] ?? null;
+            $gameCountRaw = $data['game_count'] ?? null;
+            $totalHoursRaw = $data['total_hours'] ?? null;
+
+            $platform = is_string($platformRaw) ? $platformRaw : '';
+            $games = is_numeric($gameCountRaw) ? (int) $gameCountRaw : 0;
+            $hours = is_numeric($totalHoursRaw) ? (float) $totalHoursRaw : 0.0;
+
+            $enum = Platform::tryFrom($platform);
+            $platformBreakdown[] = [
+                'platform' => $platform,
+                'label' => $enum?->label() ?? $platform,
+                'games' => $games,
+                'hours' => round($hours, 1),
+            ];
+        }
+
+        return Inertia::render('Gaming/Stats', [
+            'totalGames' => Game::count(),
+            'completedGames' => Game::whereNotNull('completed_at')->count(),
+            'totalHours' => round((float) Game::sum('hours'), 1),
+            'totalTrophies' => (int) Game::sum('trophy_count'),
+            'totalEarnedTrophies' => (int) Game::sum('trophy_earned_count'),
+            'platformBreakdown' => $platformBreakdown,
+            'recentlyPlayed' => GameData::collect(
+                Game::query()
+                    ->whereNotNull('last_played_on')
+                    ->orderByDesc('last_played_on')
+                    ->limit(5)
+                    ->get()
+            ),
+        ]);
+    }
+}
