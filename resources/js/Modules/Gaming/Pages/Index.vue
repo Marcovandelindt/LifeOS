@@ -57,6 +57,7 @@
 
     const syncOpen = ref(false)
     const form = useForm({ cookie: '' })
+    const fetchingCovers = ref(false)
 
     function startSync(): void {
         form.post('/gaming/sync', {
@@ -66,6 +67,21 @@
             },
         })
     }
+
+    function fetchAllCovers(): void {
+        router.post(
+            '/gaming/covers',
+            {},
+            {
+                onStart: () => {
+                    fetchingCovers.value = true
+                },
+                onFinish: () => {
+                    fetchingCovers.value = false
+                },
+            },
+        )
+    }
 </script>
 
 <template>
@@ -73,9 +89,16 @@
         <header class="gaming-index__header">
             <h1 class="gaming-index__title">Games</h1>
             <span class="gaming-index__count">{{ games.length }}</span>
-            <UiButton variant="secondary" size="sm" class="gaming-index__sync-btn" @click="syncOpen = true">
-                Sync
+            <UiButton
+                variant="secondary"
+                size="sm"
+                class="gaming-index__sync-btn"
+                :disabled="fetchingCovers"
+                @click="fetchAllCovers"
+            >
+                {{ fetchingCovers ? 'Queued…' : 'Fetch covers' }}
             </UiButton>
+            <UiButton variant="secondary" size="sm" @click="syncOpen = true">Sync</UiButton>
         </header>
 
         <div class="gaming-index__filters">

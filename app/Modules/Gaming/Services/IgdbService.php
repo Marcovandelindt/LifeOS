@@ -76,7 +76,7 @@ final readonly class IgdbService
             $cover = $game['cover'] ?? null;
 
             if (is_array($cover) && is_string($cover['image_id'] ?? null)) {
-                return 'https://images.igdb.com/igdb/image/upload/t_cover_big/'.$cover['image_id'].'.jpg';
+                return 'https://images.igdb.com/igdb/image/upload/t_1080p/'.$cover['image_id'].'.jpg';
             }
         }
 

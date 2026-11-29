@@ -76,6 +76,15 @@ final class GamingController
         return back();
     }
 
+    public function fetchAllCovers(): RedirectResponse
+    {
+        Game::query()->whereNull('image_url')->each(function (Game $game): void {
+            FetchCoverImageJob::dispatch($game);
+        });
+
+        return back();
+    }
+
     public function syncTrophies(string $id): RedirectResponse
     {
         $game = Game::findOrFail($id);
