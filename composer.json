@@ -11,6 +11,8 @@
         "laravel/tinker": "^3.0",
         "spatie/laravel-data": "^4.23",
         "spatie/laravel-typescript-transformer": "^3.3",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2",
         "tightenco/ziggy": "^2.7"
     },
     "require-dev": {
