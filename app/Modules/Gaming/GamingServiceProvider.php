@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Gaming;
 
 use App\Core\ModuleRegistry\ModuleRegistry;
+use App\Modules\Gaming\Events\GameCompleted;
+use App\Modules\Gaming\Events\GameStarted;
+use App\Modules\Gaming\Listeners\WriteGameCompletedToTimeline;
+use App\Modules\Gaming\Listeners\WriteGameStartedToTimeline;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 final class GamingServiceProvider extends ServiceProvider
@@ -27,5 +32,8 @@ final class GamingServiceProvider extends ServiceProvider
             label: 'Recently Played',
             component: 'Gaming/Widgets/RecentlyPlayed',
         );
+
+        Event::listen(GameStarted::class, WriteGameStartedToTimeline::class);
+        Event::listen(GameCompleted::class, WriteGameCompletedToTimeline::class);
     }
 }
