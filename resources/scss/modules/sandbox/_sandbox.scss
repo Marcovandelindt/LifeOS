@@ -1,0 +1,96 @@
+.sandbox {
+    max-inline-size: 72rem;
+}
+
+.sandbox__header {
+    margin-block-end: var(--space-8);
+}
+
+.sandbox__title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-1);
+    line-height: var(--leading-tight);
+}
+
+.sandbox__subtitle {
+    margin-block-start: var(--space-2);
+    font-size: var(--text-base);
+    color: var(--color-text-2);
+}
+
+.sandbox__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-block-end: var(--space-6);
+}
+
+.sandbox__label {
+    display: block;
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--color-text-2);
+}
+
+.sandbox__input {
+    inline-size: 100%;
+    padding: var(--space-3);
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-1);
+    font-size: var(--text-sm);
+    font-family: inherit;
+    transition: border-color var(--duration-normal) var(--ease-default);
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    &::placeholder {
+        color: var(--color-text-3);
+    }
+}
+
+.sandbox__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.sandbox__item-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
+    color: var(--color-text-1);
+}
+
+.sandbox__item-note {
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+
+.sandbox__item-date {
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+}
+
+.sandbox__empty {
+    padding: var(--space-8);
+    text-align: center;
+    color: var(--color-text-3);
+    font-size: var(--text-sm);
+}
+
+.sandbox__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: var(--space-4);
+}
