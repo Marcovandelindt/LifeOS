@@ -21,6 +21,13 @@ final class ExternalIdentifier extends Model
 {
     public $timestamps = false;
 
+    protected static function booting(): void
+    {
+        self::creating(function (self $model): void {
+            $model->created_at ??= CarbonImmutable::now();
+        });
+    }
+
     protected function casts(): array
     {
         return [
