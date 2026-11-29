@@ -36,6 +36,8 @@ final class Trophy extends Model
 
     public $timestamps = false;
 
+    protected $guarded = [];
+
     protected function casts(): array
     {
         return [

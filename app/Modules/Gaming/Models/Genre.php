@@ -20,6 +20,8 @@ final class Genre extends Model
 
     public $timestamps = false;
 
+    protected $guarded = [];
+
     /** @return BelongsToMany<Game, $this> */
     public function games(): BelongsToMany
     {
