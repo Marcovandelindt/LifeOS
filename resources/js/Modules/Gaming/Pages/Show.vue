@@ -4,7 +4,7 @@
     import UiCard from '@/Components/Ui/UiCard.vue'
     import UiTabs from '@/Components/Ui/UiTabs.vue'
     import { Link, router } from '@inertiajs/vue3'
-    import { ref } from 'vue'
+    import { computed, ref } from 'vue'
 
     type GameData = App.Modules.Gaming.Data.GameData
     type TrophyData = App.Modules.Gaming.Data.TrophyData
@@ -30,6 +30,14 @@
         if (h === 0) return `${m}m`
         return m === 0 ? `${h}h` : `${h}h ${m}m`
     }
+
+    type TrophyFilter = 'all' | 'earned' | 'unearned'
+    const trophyFilter = ref<TrophyFilter>('all')
+    const filteredTrophies = computed(() => {
+        if (trophyFilter.value === 'earned') return props.trophies.filter((t) => t.isEarned)
+        if (trophyFilter.value === 'unearned') return props.trophies.filter((t) => !t.isEarned)
+        return props.trophies
+    })
 
     const syncingTrophies = ref(false)
     const fetchingCover = ref(false)
@@ -71,6 +79,11 @@
             month: 'short',
             year: 'numeric',
         })
+    }
+
+    function formatTime(dateStr: string | null): string {
+        if (!dateStr) return '—'
+        return new Date(dateStr).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     }
 </script>
 
@@ -175,38 +188,69 @@
 
             <template #trophies>
                 <p v-if="trophies.length === 0" class="game-show__empty">No trophies synced yet.</p>
-                <div v-else class="trophy-grid">
-                    <div
-                        v-for="trophy in trophies"
-                        :key="trophy.id"
-                        class="trophy-item"
-                        :class="[`trophy-item--${trophy.type}`, { 'trophy-item--earned': trophy.isEarned }]"
-                    >
-                        <div class="trophy-item__icon">
-                            <img v-if="trophy.iconUrl" :src="trophy.iconUrl" :alt="trophy.name" loading="lazy" />
-                        </div>
-                        <div class="trophy-item__content">
-                            <span class="trophy-item__name">{{ trophy.name }}</span>
-                            <span v-if="trophy.detail" class="trophy-item__detail">
-                                {{ trophy.detail }}
-                            </span>
-                            <span v-if="trophy.isEarned && trophy.earnedAt" class="trophy-item__earned-at">
-                                {{ formatDate(trophy.earnedAt) }}
-                            </span>
-                        </div>
-                        <span class="trophy-item__type">{{ trophy.type }}</span>
+                <template v-else>
+                    <div class="trophy-filter" role="group" aria-label="Filter trophies">
+                        <button
+                            class="trophy-filter__btn"
+                            :class="{ 'trophy-filter__btn--active': trophyFilter === 'all' }"
+                            type="button"
+                            @click="trophyFilter = 'all'"
+                        >
+                            All ({{ trophies.length }})
+                        </button>
+                        <button
+                            class="trophy-filter__btn"
+                            :class="{ 'trophy-filter__btn--active': trophyFilter === 'earned' }"
+                            type="button"
+                            @click="trophyFilter = 'earned'"
+                        >
+                            Earned ({{ trophies.filter((t) => t.isEarned).length }})
+                        </button>
+                        <button
+                            class="trophy-filter__btn"
+                            :class="{ 'trophy-filter__btn--active': trophyFilter === 'unearned' }"
+                            type="button"
+                            @click="trophyFilter = 'unearned'"
+                        >
+                            Not earned ({{ trophies.filter((t) => !t.isEarned).length }})
+                        </button>
                     </div>
-                </div>
+                    <div class="trophy-grid">
+                        <div
+                            v-for="trophy in filteredTrophies"
+                            :key="trophy.id"
+                            class="trophy-item"
+                            :class="[`trophy-item--${trophy.type}`, { 'trophy-item--earned': trophy.isEarned }]"
+                        >
+                            <div class="trophy-item__icon">
+                                <img v-if="trophy.iconUrl" :src="trophy.iconUrl" :alt="trophy.name" loading="lazy" />
+                            </div>
+                            <div class="trophy-item__content">
+                                <span class="trophy-item__name">{{ trophy.name }}</span>
+                                <span v-if="trophy.detail" class="trophy-item__detail">
+                                    {{ trophy.detail }}
+                                </span>
+                                <span v-if="trophy.isEarned" class="trophy-item__earned-at">
+                                    {{ formatDate(trophy.earnedAt) }}, {{ formatTime(trophy.earnedAt) }}
+                                </span>
+                            </div>
+                            <span class="trophy-item__type">{{ trophy.type }}</span>
+                        </div>
+                    </div>
+                </template>
             </template>
 
             <template #sessions>
                 <p v-if="sessions.length === 0" class="game-show__empty">No sessions recorded yet.</p>
                 <div v-else class="session-list">
                     <div v-for="session in sessions" :key="session.id" class="session-row">
-                        <span class="session-row__date">{{ formatDate(session.startedAt) }}</span>
-                        <span class="session-row__duration">
-                            {{ formatDuration(session.durationMinutes) }}
-                        </span>
+                        <div class="session-row__when">
+                            <span class="session-row__date">{{ formatDate(session.startedAt) }}</span>
+                            <span class="session-row__time">
+                                {{ formatTime(session.startedAt) }} – {{ formatTime(session.endedAt) }}
+                            </span>
+                        </div>
+                        <span class="session-row__duration">{{ formatDuration(session.durationMinutes) }}</span>
                         <span class="session-row__platform">{{ session.platform }}</span>
                     </div>
                 </div>
