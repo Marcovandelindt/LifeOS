@@ -19,6 +19,15 @@ final readonly class IgdbService
         private Cache $cache,
     ) {}
 
+    public function getCoverForGame(string $gameName): ?string
+    {
+        return $this->cache->remember(
+            'igdb_cover_'.md5($gameName),
+            now()->addDays(30),
+            fn (): ?string => $this->fetchCover($gameName),
+        );
+    }
+
     /** @return list<string> */
     public function getGenresForGame(string $gameName): array
     {
@@ -28,6 +37,50 @@ final readonly class IgdbService
             now()->addDays(30),
             fn (): array => $this->fetchGenres($gameName),
         );
+    }
+
+    private function fetchCover(string $gameName): ?string
+    {
+        $token = $this->getAccessToken();
+        $clientId = config('services.igdb.client_id');
+
+        if (! is_string($clientId)) {
+            throw new RuntimeException('IGDB_CLIENT_ID is not configured in .env');
+        }
+
+        $safe = addslashes($gameName);
+
+        $response = $this->http
+            ->withHeaders([
+                'Client-ID' => $clientId,
+                'Authorization' => "Bearer {$token}",
+            ])
+            ->withBody("search \"{$safe}\"; fields name,cover.image_id; limit 5;", 'text/plain')
+            ->post(self::API_BASE.'/games');
+
+        if (! $response->successful()) {
+            throw new RuntimeException('IGDB API error ('.$response->status().'): '.$response->body());
+        }
+
+        $games = $response->json();
+
+        if (! is_array($games) || $games === []) {
+            return null;
+        }
+
+        foreach ($games as $game) {
+            if (! is_array($game)) {
+                continue;
+            }
+
+            $cover = $game['cover'] ?? null;
+
+            if (is_array($cover) && is_string($cover['image_id'] ?? null)) {
+                return 'https://images.igdb.com/igdb/image/upload/t_cover_big/'.$cover['image_id'].'.jpg';
+            }
+        }
+
+        return null;
     }
 
     /** @return list<string> */

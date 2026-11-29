@@ -7,6 +7,7 @@ namespace App\Modules\Gaming;
 use App\Core\ModuleRegistry\ModuleRegistry;
 use App\Modules\Gaming\Events\GameCompleted;
 use App\Modules\Gaming\Events\GameStarted;
+use App\Modules\Gaming\Jobs\FetchCoverImageJob;
 use App\Modules\Gaming\Jobs\SyncGamesJob;
 use App\Modules\Gaming\Jobs\SyncGenresJob;
 use App\Modules\Gaming\Jobs\SyncSessionsJob;
@@ -46,6 +47,7 @@ final class GamingServiceProvider extends ServiceProvider
             SyncSessionsJob::class,
             SyncTrophiesJob::class,
             SyncGenresJob::class,
+            FetchCoverImageJob::class,
         ], 'gaming');
     }
 }

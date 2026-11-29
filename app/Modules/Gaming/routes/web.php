@@ -10,4 +10,6 @@ Route::middleware('web')->group(function (): void {
     Route::post('/gaming/sync', [GamingController::class, 'sync']);
     Route::get('/gaming/stats', [GamingController::class, 'stats']);
     Route::get('/gaming/{id}', [GamingController::class, 'show']);
+    Route::post('/gaming/{id}/trophies', [GamingController::class, 'syncTrophies']);
+    Route::post('/gaming/{id}/cover', [GamingController::class, 'fetchCover']);
 });

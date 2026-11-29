@@ -67,18 +67,20 @@ final readonly class PsnAuthService
 
         $location = $response->header('Location');
 
-        if (! str_contains($location, 'code=')) {
-            throw new RuntimeException(
-                'Failed to get PSN authorization code. '.
-                'Status: '.$response->status().' (NPSSO length: '.strlen($npsso).')'
-            );
+        // str_contains would also match "error_code=", so use regex for the exact OAuth param
+        if (! preg_match('/[?&]code=/', $location)) {
+            $hint = str_contains($location, 'login_required') || str_contains($location, 'User+is+not+authenticated')
+                ? ' The NPSSO cookie is expired — refresh PSN_NPSSO in .env.'
+                : ' Status: '.$response->status().'.';
+
+            throw new RuntimeException('Failed to get PSN authorization code.'.$hint);
         }
 
         parse_str((string) parse_url($location, PHP_URL_QUERY), $params);
         $code = $params['code'] ?? null;
 
-        if ($code === '') {
-            throw new RuntimeException('PSN authorization code not found in redirect.');
+        if (! is_string($code) || $code === '') {
+            throw new RuntimeException('PSN authorization code not found in redirect. Location: '.$location);
         }
 
         $tokenResponse = $this->http

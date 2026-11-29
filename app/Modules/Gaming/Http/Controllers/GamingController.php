@@ -8,8 +8,10 @@ use App\Modules\Gaming\Data\GameData;
 use App\Modules\Gaming\Data\PlaySessionData;
 use App\Modules\Gaming\Data\TrophyData;
 use App\Modules\Gaming\Enums\Platform;
+use App\Modules\Gaming\Jobs\FetchCoverImageJob;
 use App\Modules\Gaming\Jobs\SyncGamesJob;
 use App\Modules\Gaming\Jobs\SyncSessionsJob;
+use App\Modules\Gaming\Jobs\SyncTrophiesJob;
 use App\Modules\Gaming\Models\Game;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +72,22 @@ final class GamingController
 
         SyncGamesJob::dispatch($cookie);
         SyncSessionsJob::dispatch($cookie);
+
+        return back();
+    }
+
+    public function syncTrophies(string $id): RedirectResponse
+    {
+        $game = Game::findOrFail($id);
+        SyncTrophiesJob::dispatch($game);
+
+        return back();
+    }
+
+    public function fetchCover(string $id): RedirectResponse
+    {
+        $game = Game::findOrFail($id);
+        FetchCoverImageJob::dispatch($game);
 
         return back();
     }

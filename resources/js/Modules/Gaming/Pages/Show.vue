@@ -1,8 +1,10 @@
 <script setup lang="ts">
     import AppLayout from '@/Layouts/AppLayout.vue'
+    import UiButton from '@/Components/Ui/UiButton.vue'
     import UiCard from '@/Components/Ui/UiCard.vue'
     import UiTabs from '@/Components/Ui/UiTabs.vue'
-    import { Link } from '@inertiajs/vue3'
+    import { Link, router } from '@inertiajs/vue3'
+    import { ref } from 'vue'
 
     type GameData = App.Modules.Gaming.Data.GameData
     type TrophyData = App.Modules.Gaming.Data.TrophyData
@@ -10,7 +12,7 @@
 
     defineOptions({ layout: AppLayout })
 
-    defineProps<{
+    const props = defineProps<{
         game: GameData
         trophies: TrophyData[]
         sessions: PlaySessionData[]
@@ -27,6 +29,39 @@
         const m = minutes % 60
         if (h === 0) return `${m}m`
         return m === 0 ? `${h}h` : `${h}h ${m}m`
+    }
+
+    const syncingTrophies = ref(false)
+    const fetchingCover = ref(false)
+
+    function syncTrophies(): void {
+        router.post(
+            `/gaming/${props.game.id}/trophies`,
+            {},
+            {
+                onStart: () => {
+                    syncingTrophies.value = true
+                },
+                onFinish: () => {
+                    syncingTrophies.value = false
+                },
+            },
+        )
+    }
+
+    function fetchCover(): void {
+        router.post(
+            `/gaming/${props.game.id}/cover`,
+            {},
+            {
+                onStart: () => {
+                    fetchingCover.value = true
+                },
+                onFinish: () => {
+                    fetchingCover.value = false
+                },
+            },
+        )
     }
 
     function formatDate(dateStr: string | null): string {
@@ -96,6 +131,15 @@
                 <p v-if="game.lastPlayedOn" class="game-show__last-played">
                     Last played {{ formatDate(game.lastPlayedOn) }}
                 </p>
+
+                <div class="game-show__actions">
+                    <UiButton variant="secondary" size="sm" :disabled="syncingTrophies" @click="syncTrophies">
+                        {{ syncingTrophies ? 'Queued…' : 'Sync trophies' }}
+                    </UiButton>
+                    <UiButton variant="secondary" size="sm" :disabled="fetchingCover" @click="fetchCover">
+                        {{ fetchingCover ? 'Queued…' : 'Fetch cover' }}
+                    </UiButton>
+                </div>
             </div>
         </div>
 
