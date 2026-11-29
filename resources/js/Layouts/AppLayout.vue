@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import UiCommandPalette from '@/Components/Ui/UiCommandPalette.vue'
     import { Link, usePage } from '@inertiajs/vue3'
 
     const page = usePage()
@@ -40,8 +41,14 @@
             <div class="app-layout__nav-footer" />
         </nav>
 
-        <main class="app-layout__main">
-            <slot />
-        </main>
+        <div class="app-layout__main">
+            <header class="app-layout__topbar">
+                <UiCommandPalette />
+            </header>
+
+            <main class="app-layout__content">
+                <slot />
+            </main>
+        </div>
     </div>
 </template>

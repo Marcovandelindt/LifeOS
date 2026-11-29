@@ -1,6 +1,7 @@
 :root {
     // ── Surfaces ─────────────────────────────────────────────────────────────
     --color-bg: #08080e;
+    --color-bg-rgb: 8 8 14; // raw channels for use in rgb(var(--color-bg-rgb) / alpha)
     --color-surface-1: #0d0d16;
     --color-surface-2: #121220;
     --color-surface-3: #191930;
