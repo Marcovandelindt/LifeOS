@@ -25,10 +25,9 @@ final readonly class SyncSessions
         private CompleteImportBatch $completeBatch,
     ) {}
 
-    public function handle(): ImportBatch
+    public function handle(string $cookie): ImportBatch
     {
         $username = config('services.playstation.username');
-        $cookie = config('services.playstation.cookie');
 
         if (! is_string($username) || $username === '') {
             throw new RuntimeException('PLAYSTATION_USERNAME is not configured.');
@@ -38,7 +37,7 @@ final readonly class SyncSessions
         $received = $created = $updated = $skipped = $failed = 0;
 
         try {
-            $allSessions = $this->fetchAllSessions($username, is_string($cookie) ? $cookie : null);
+            $allSessions = $this->fetchAllSessions($username, $cookie !== '' ? $cookie : null);
             $received = count($allSessions);
 
             // Group by game key to minimise DB lookups

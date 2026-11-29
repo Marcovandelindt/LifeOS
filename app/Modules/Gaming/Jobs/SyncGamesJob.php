@@ -23,8 +23,10 @@ final class SyncGamesJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public function __construct(public readonly string $cookie) {}
+
     public function handle(SyncGames $action): void
     {
-        $action->handle();
+        $action->handle($this->cookie);
     }
 }

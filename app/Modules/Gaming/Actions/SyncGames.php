@@ -24,10 +24,9 @@ final readonly class SyncGames
         private CompleteImportBatch $completeBatch,
     ) {}
 
-    public function handle(): ImportBatch
+    public function handle(string $cookie): ImportBatch
     {
         $username = config('services.playstation.username');
-        $cookie = config('services.playstation.cookie');
 
         if (! is_string($username) || $username === '') {
             throw new RuntimeException('PLAYSTATION_USERNAME is not configured.');
@@ -37,7 +36,7 @@ final readonly class SyncGames
         $received = $created = $updated = $skipped = $failed = 0;
 
         try {
-            $scraped = $this->scraper->scrapeGames($username, is_string($cookie) ? $cookie : null);
+            $scraped = $this->scraper->scrapeGames($username, $cookie !== '' ? $cookie : null);
             $received = count($scraped);
 
             foreach ($scraped as $data) {

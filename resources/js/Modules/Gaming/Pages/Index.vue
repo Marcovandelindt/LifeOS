@@ -1,6 +1,9 @@
 <script setup lang="ts">
+    import UiButton from '@/Components/Ui/UiButton.vue'
+    import UiModal from '@/Components/Ui/UiModal.vue'
     import AppLayout from '@/Layouts/AppLayout.vue'
-    import { Link, router } from '@inertiajs/vue3'
+    import { Link, router, useForm } from '@inertiajs/vue3'
+    import { ref } from 'vue'
 
     type GameData = App.Modules.Gaming.Data.GameData
     type Platform = App.Modules.Gaming.Enums.Platform
@@ -51,6 +54,18 @@
         if (hours < 1) return `${Math.round(hours * 60)}m`
         return `${hours.toFixed(1)}h`
     }
+
+    const syncOpen = ref(false)
+    const form = useForm({ cookie: '' })
+
+    function startSync(): void {
+        form.post('/gaming/sync', {
+            onSuccess: () => {
+                syncOpen.value = false
+                form.reset()
+            },
+        })
+    }
 </script>
 
 <template>
@@ -58,6 +73,9 @@
         <header class="gaming-index__header">
             <h1 class="gaming-index__title">Games</h1>
             <span class="gaming-index__count">{{ games.length }}</span>
+            <UiButton variant="secondary" size="sm" class="gaming-index__sync-btn" @click="syncOpen = true">
+                Sync
+            </UiButton>
         </header>
 
         <div class="gaming-index__filters">
@@ -121,5 +139,33 @@
                 </div>
             </Link>
         </div>
+
+        <UiModal v-model:open="syncOpen" title="Sync starten">
+            <form class="sync-form" @submit.prevent="startSync">
+                <div>
+                    <label class="sync-form__label" for="sync-cookie">PS TimeTracker cookie</label>
+                    <p class="sync-form__hint">
+                        Open ps-timetracker.com, ga naar de developer tools (F12 → Application → Cookies) en kopieer de
+                        waarde van <code>_my_app_session</code>.
+                    </p>
+                    <textarea
+                        id="sync-cookie"
+                        v-model="form.cookie"
+                        class="sync-form__textarea"
+                        rows="3"
+                        placeholder="Plak hier de cookie-waarde..."
+                        :disabled="form.processing"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <p v-if="form.errors.cookie" class="sync-form__error">{{ form.errors.cookie }}</p>
+                </div>
+                <div class="sync-form__actions">
+                    <UiButton type="submit" :disabled="form.processing || form.cookie.trim() === ''">
+                        {{ form.processing ? 'Bezig...' : 'Sync starten' }}
+                    </UiButton>
+                </div>
+            </form>
+        </UiModal>
     </div>
 </template>

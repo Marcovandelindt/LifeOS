@@ -8,7 +8,10 @@ use App\Modules\Gaming\Data\GameData;
 use App\Modules\Gaming\Data\PlaySessionData;
 use App\Modules\Gaming\Data\TrophyData;
 use App\Modules\Gaming\Enums\Platform;
+use App\Modules\Gaming\Jobs\SyncGamesJob;
+use App\Modules\Gaming\Jobs\SyncSessionsJob;
 use App\Modules\Gaming\Models\Game;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -54,6 +57,21 @@ final class GamingController
             'trophies' => TrophyData::collect($game->trophies),
             'sessions' => PlaySessionData::collect($game->sessions),
         ]);
+    }
+
+    public function sync(Request $request): RedirectResponse
+    {
+        $input = $request->input('cookie');
+        $cookie = is_string($input) ? trim($input) : '';
+
+        if ($cookie === '') {
+            return back()->withErrors(['cookie' => 'Plak een geldige cookie.']);
+        }
+
+        SyncGamesJob::dispatch($cookie);
+        SyncSessionsJob::dispatch($cookie);
+
+        return back();
     }
 
     public function stats(): Response
