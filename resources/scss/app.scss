@@ -1,5 +1,10 @@
-// Design tokens and global styles loaded via @use
-// Add partials here as the project grows:
-// @use 'tokens/colors';
-// @use 'base/reset';
-// @use 'base/global';
+@use 'tokens/colors';
+@use 'tokens/typography';
+@use 'tokens/spacing';
+@use 'tokens/borders';
+@use 'tokens/shadows';
+@use 'tokens/motion';
+@use 'base/reset';
+@use 'base/global';
+@use 'layouts/app-layout';
+@use 'modules/dashboard/dashboard';

@@ -9,9 +9,10 @@
         "lint": "eslint resources/js",
         "format": "prettier --write resources/js resources/scss",
         "format:check": "prettier --check resources/js resources/scss",
-        "lint:style": "stylelint 'resources/scss/**/*.scss'"
+        "lint:style": "stylelint \"resources/scss/**/*.scss\""
     },
     "dependencies": {
+        "@fontsource/inter": "^5.3.0",
         "@inertiajs/vue3": "^2.0",
         "reka-ui": "^2.0",
         "vue": "^3.5"

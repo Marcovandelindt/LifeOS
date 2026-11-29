@@ -1,0 +1,114 @@
+.app-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-block-size: 100dvh;
+    position: relative;
+
+    // Nebula glow — the ambient "wow" behind everything
+    &::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 70% 50% at 15% 0%, rgb(124 90 255 / 12%), transparent 65%),
+            radial-gradient(ellipse 50% 40% at 85% 100%, rgb(0 207 255 / 7%), transparent 60%);
+        pointer-events: none;
+        z-index: 0;
+    }
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────────
+
+.app-layout__nav {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    gap: var(--space-2);
+    border-inline-end: 1px solid var(--color-border);
+    background-color: var(--color-surface-1);
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.app-layout__nav-header {
+    padding-block: var(--space-2);
+    padding-inline: var(--space-2);
+    margin-block-end: var(--space-4);
+}
+
+.app-layout__nav-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+}
+
+.app-layout__nav-footer {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
+// ── Logo ──────────────────────────────────────────────────────────────────────
+
+.app-logo {
+    display: inline-block;
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    letter-spacing: var(--tracking-tight);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    user-select: none;
+}
+
+// ── Nav item ──────────────────────────────────────────────────────────────────
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    transition:
+        background-color var(--duration-normal) var(--ease-default),
+        color var(--duration-normal) var(--ease-default),
+        box-shadow var(--duration-normal) var(--ease-default);
+
+    &:hover {
+        background-color: var(--color-primary-muted);
+        color: var(--color-text-1);
+    }
+
+    &--active {
+        background-color: var(--color-primary-muted);
+        color: var(--color-primary);
+        box-shadow: inset 2px 0 0 var(--color-primary);
+    }
+}
+
+.nav-item__icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex-shrink: 0;
+    opacity: 0.8;
+
+    .nav-item--active & {
+        opacity: 1;
+    }
+}
+
+// ── Main content ──────────────────────────────────────────────────────────────
+
+.app-layout__main {
+    position: relative;
+    z-index: 1;
+    min-block-size: 100dvh;
+    padding: var(--space-8);
+    overflow-y: auto;
+}

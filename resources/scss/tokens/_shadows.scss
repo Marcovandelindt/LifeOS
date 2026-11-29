@@ -1,0 +1,10 @@
+:root {
+    --shadow-sm: 0 1px 3px rgb(0 0 0 / 40%);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 50%);
+    --shadow-lg: 0 8px 32px rgb(0 0 0 / 60%);
+    --glow-primary-sm: 0 0 8px var(--color-primary-glow);
+    --glow-primary: 0 0 20px var(--color-primary-glow);
+    --glow-primary-lg: 0 0 40px var(--color-primary-glow);
+    --glow-accent-sm: 0 0 8px var(--color-accent-glow);
+    --glow-accent: 0 0 20px var(--color-accent-glow);
+}

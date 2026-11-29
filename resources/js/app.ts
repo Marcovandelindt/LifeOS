@@ -1,3 +1,7 @@
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+
 import type { DefineComponent } from 'vue'
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
@@ -17,6 +21,6 @@ createInertiaApp({
             .mount(el)
     },
     progress: {
-        color: '#6366f1',
+        color: '#7c5aff',
     },
 })
