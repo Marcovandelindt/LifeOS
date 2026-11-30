@@ -91,6 +91,7 @@
     <div class="game-show">
         <div class="game-show__back">
             <Link href="/gaming" class="game-show__back-link">← Games</Link>
+            <Link :href="`/gaming/${game.id}/edit`" class="game-show__edit-link">Edit</Link>
         </div>
 
         <div class="game-show__hero">

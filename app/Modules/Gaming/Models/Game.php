@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $exclude_from_sync
  * @property int|null $user_rating
  * @property int|null $critic_rating
+ * @property float|null $price
  * @property string|null $notes
  * @property CarbonImmutable|null $released_on
  * @property CarbonImmutable $created_at
@@ -80,6 +81,7 @@ final class Game extends Model
             'trophies_synced_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
             'released_on' => 'immutable_date',
+            'price' => 'float',
         ];
     }
 

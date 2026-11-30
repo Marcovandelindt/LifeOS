@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Gaming\Http\Controllers;
 
+use App\Modules\Gaming\Actions\UpdateGame;
 use App\Modules\Gaming\Data\GameData;
 use App\Modules\Gaming\Data\PlaySessionData;
 use App\Modules\Gaming\Data\TrophyData;
+use App\Modules\Gaming\Data\UpdateGameData;
 use App\Modules\Gaming\Enums\Platform;
 use App\Modules\Gaming\Jobs\FetchCoverImageJob;
 use App\Modules\Gaming\Jobs\SyncGamesJob;
@@ -19,8 +21,10 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-final class GamingController
+final readonly class GamingController
 {
+    public function __construct(private UpdateGame $updateGame) {}
+
     public function index(Request $request): Response
     {
         $platform = $request->query('platform');
@@ -59,6 +63,23 @@ final class GamingController
             'trophies' => TrophyData::collect($game->trophies),
             'sessions' => PlaySessionData::collect($game->sessions),
         ]);
+    }
+
+    public function edit(string $id): Response
+    {
+        $game = Game::findOrFail($id);
+
+        return Inertia::render('Gaming/Edit', [
+            'game' => GameData::from($game),
+        ]);
+    }
+
+    public function update(UpdateGameData $data, string $id): RedirectResponse
+    {
+        $game = Game::findOrFail($id);
+        $this->updateGame->handle($game, $data);
+
+        return redirect("/gaming/{$id}");
     }
 
     public function sync(Request $request): RedirectResponse

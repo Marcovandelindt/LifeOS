@@ -33,6 +33,7 @@ final class GameData extends Data
         public readonly bool $mainStoryCompleted,
         public readonly ?int $userRating,
         public readonly ?int $criticRating,
+        public readonly ?float $price,
         public readonly ?string $notes,
         #[LiteralTypeScriptType('string | null')]
         public readonly ?CarbonImmutable $lastPlayedOn,
