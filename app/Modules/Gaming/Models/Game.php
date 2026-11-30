@@ -80,6 +80,7 @@ final class Game extends Model
             'last_played_on' => 'immutable_date',
             'trophies_synced_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
+            'hours' => 'float',
             'released_on' => 'immutable_date',
             'price' => 'float',
         ];
