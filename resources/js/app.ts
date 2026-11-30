@@ -1,6 +1,5 @@
-import '@fontsource/inter/400.css'
-import '@fontsource/inter/500.css'
-import '@fontsource/inter/600.css'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 
 import type { DefineComponent } from 'vue'
 import { createApp, h } from 'vue'
