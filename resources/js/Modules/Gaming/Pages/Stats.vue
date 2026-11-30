@@ -26,6 +26,7 @@
         if (!raw) return ''
         const d = new Date(raw)
         return d.toLocaleString('nl-NL', {
+            timeZone: 'Europe/Amsterdam',
             day: 'numeric',
             month: 'short',
             year: 'numeric',

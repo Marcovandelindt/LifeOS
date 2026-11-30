@@ -221,7 +221,7 @@ final readonly class PsTimeTrackerScraper
         }
 
         try {
-            return CarbonImmutable::parse($text)->toDateTimeString();
+            return CarbonImmutable::parse($text, 'Europe/Amsterdam')->toIso8601String();
         } catch (Exception) {
             return null;
         }

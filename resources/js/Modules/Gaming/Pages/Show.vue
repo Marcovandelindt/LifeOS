@@ -74,7 +74,8 @@
 
     function formatDate(dateStr: string | null): string {
         if (!dateStr) return '—'
-        return new Date(dateStr).toLocaleDateString('en-GB', {
+        return new Date(dateStr).toLocaleDateString('nl-NL', {
+            timeZone: 'Europe/Amsterdam',
             day: 'numeric',
             month: 'short',
             year: 'numeric',
@@ -83,7 +84,11 @@
 
     function formatTime(dateStr: string | null): string {
         if (!dateStr) return '—'
-        return new Date(dateStr).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+        return new Date(dateStr).toLocaleTimeString('nl-NL', {
+            timeZone: 'Europe/Amsterdam',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
     }
 </script>
 
