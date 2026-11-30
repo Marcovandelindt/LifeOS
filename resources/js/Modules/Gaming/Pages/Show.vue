@@ -234,6 +234,9 @@
                                 <span v-if="trophy.isEarned" class="trophy-item__earned-at">
                                     {{ formatDate(trophy.earnedAt) }}, {{ formatTime(trophy.earnedAt) }}
                                 </span>
+                                <span v-if="trophy.earnedRate !== null" class="trophy-item__rate">
+                                    {{ trophy.earnedRate.toFixed(1) }}% of players got this
+                                </span>
                             </div>
                             <span class="trophy-item__type">{{ trophy.type }}</span>
                         </div>
