@@ -52,6 +52,7 @@ final readonly class PsnTrophyDetailService
         $game->trophies()->delete();
 
         $completedAt = null;
+        $earnedCount = 0;
 
         foreach ($definitions as $def) {
             $rawTrophyId = $def['trophyId'] ?? null;
@@ -96,11 +97,22 @@ final readonly class PsnTrophyDetailService
                 'progress_target' => $progressTarget,
             ]);
 
+            if ($isEarned) {
+                $earnedCount++;
+            }
+
             if ($isEarned && $type === 'platinum') {
                 $completedAt = $earnedAt;
             }
         }
 
+        $trophyCount = count($definitions);
+
+        $game->trophy_count = $trophyCount;
+        $game->trophy_earned_count = $earnedCount;
+        $game->completion_percentage = $trophyCount > 0
+            ? (int) round($earnedCount / $trophyCount * 100)
+            : 0;
         $game->completed_at = $completedAt;
         $game->trophies_synced_at = now();
         $game->save();

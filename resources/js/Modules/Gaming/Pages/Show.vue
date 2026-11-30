@@ -156,7 +156,7 @@
             </div>
         </div>
 
-        <UiTabs :tabs="tabs">
+        <UiTabs :tabs="tabs" default-value="trophies">
             <template #overview>
                 <UiCard>
                     <div class="game-show__overview">
