@@ -20,6 +20,19 @@
         if (hours < 1) return `${Math.round(hours * 60)}m`
         return `${hours.toFixed(1)}h`
     }
+
+    function formatLastPlayed(game: GameData): string {
+        const raw = game.lastSessionAt ?? game.lastPlayedOn
+        if (!raw) return ''
+        const d = new Date(raw)
+        return d.toLocaleString('nl-NL', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+    }
 </script>
 
 <template>
@@ -77,6 +90,9 @@
                             <span class="gaming-stats__recent-name">{{ game.name }}</span>
                             <span class="gaming-stats__recent-meta">
                                 {{ formatHours(game.hours) }} · {{ game.platform }}
+                            </span>
+                            <span v-if="formatLastPlayed(game)" class="gaming-stats__recent-date">
+                                {{ formatLastPlayed(game) }}
                             </span>
                         </div>
                     </Link>

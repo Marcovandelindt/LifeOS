@@ -89,6 +89,10 @@
         <header class="gaming-index__header">
             <h1 class="gaming-index__title">Games</h1>
             <span class="gaming-index__count">{{ games.length }}</span>
+            <nav class="gaming-index__nav">
+                <Link href="/gaming/stats" class="gaming-index__nav-link">Stats</Link>
+                <Link href="/gaming/insights" class="gaming-index__nav-link">Insights</Link>
+            </nav>
             <UiButton
                 variant="secondary"
                 size="sm"

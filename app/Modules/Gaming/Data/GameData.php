@@ -38,6 +38,8 @@ final class GameData extends Data
         #[LiteralTypeScriptType('string | null')]
         public readonly ?CarbonImmutable $lastPlayedOn,
         #[LiteralTypeScriptType('string | null')]
+        public readonly ?CarbonImmutable $lastSessionAt,
+        #[LiteralTypeScriptType('string | null')]
         public readonly ?CarbonImmutable $completedAt,
         #[LiteralTypeScriptType('string | null')]
         public readonly ?CarbonImmutable $trophiesSyncedAt,

@@ -10,6 +10,9 @@ use App\Modules\Gaming\Data\PlaySessionData;
 use App\Modules\Gaming\Data\TrophyData;
 use App\Modules\Gaming\Data\UpdateGameData;
 use App\Modules\Gaming\Enums\Platform;
+use App\Modules\Gaming\Insights\HoursPerMonth;
+use App\Modules\Gaming\Insights\SessionsPerWeekday;
+use App\Modules\Gaming\Insights\TrophiesPerMonth;
 use App\Modules\Gaming\Jobs\FetchCoverImageJob;
 use App\Modules\Gaming\Jobs\SyncGamesJob;
 use App\Modules\Gaming\Jobs\SyncSessionsJob;
@@ -23,7 +26,12 @@ use Inertia\Response;
 
 final readonly class GamingController
 {
-    public function __construct(private UpdateGame $updateGame) {}
+    public function __construct(
+        private UpdateGame $updateGame,
+        private HoursPerMonth $hoursPerMonth,
+        private SessionsPerWeekday $sessionsPerWeekday,
+        private TrophiesPerMonth $trophiesPerMonth,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -62,6 +70,15 @@ final readonly class GamingController
             'game' => GameData::from($game),
             'trophies' => TrophyData::collect($game->trophies),
             'sessions' => PlaySessionData::collect($game->sessions),
+        ]);
+    }
+
+    public function insights(): Response
+    {
+        return Inertia::render('Gaming/Insights', [
+            'hoursPerMonth' => $this->hoursPerMonth->calculate(),
+            'weekdayActivity' => $this->sessionsPerWeekday->calculate(),
+            'trophiesPerMonth' => $this->trophiesPerMonth->calculate(),
         ]);
     }
 
@@ -159,8 +176,8 @@ final readonly class GamingController
             'platformBreakdown' => $platformBreakdown,
             'recentlyPlayed' => GameData::collect(
                 Game::query()
-                    ->whereNotNull('last_played_on')
-                    ->orderByDesc('last_played_on')
+                    ->where(fn ($q) => $q->whereNotNull('last_session_at')->orWhereNotNull('last_played_on'))
+                    ->orderByRaw('COALESCE(last_session_at, last_played_on::timestamptz) DESC NULLS LAST')
                     ->limit(5)
                     ->get()
             ),

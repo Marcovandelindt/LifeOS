@@ -47,12 +47,7 @@
                 <span class="game-edit__label">Cover</span>
 
                 <div class="game-edit__cover-row">
-                    <img
-                        v-if="coverPreview"
-                        :src="coverPreview"
-                        alt="Cover preview"
-                        class="game-edit__cover-preview"
-                    />
+                    <img v-if="coverPreview" :src="coverPreview" alt="Cover preview" class="game-edit__cover-preview" />
                     <div v-else class="game-edit__cover-placeholder" aria-hidden="true" />
 
                     <div class="game-edit__cover-inputs">

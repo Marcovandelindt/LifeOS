@@ -7,6 +7,7 @@ use App\Modules\Gaming\Actions\SyncSessions;
 use App\Modules\Gaming\Enums\Platform;
 use App\Modules\Gaming\Events\GameStarted;
 use App\Modules\Gaming\Models\Game;
+use App\Modules\Gaming\Models\PlaySession;
 use App\Modules\Gaming\Services\PsTimeTrackerScraper;
 use Illuminate\Support\Facades\Event;
 
@@ -68,7 +69,7 @@ it('skips sessions for unknown games', function (): void {
 
     app(SyncSessions::class)->handle('cookie');
 
-    expect(\DB::table('gaming_sessions')->count())->toBe(0);
+    expect(DB::table('gaming_sessions')->count())->toBe(0);
 });
 
 it('is idempotent — running twice creates no duplicate sessions', function (): void {
@@ -78,7 +79,7 @@ it('is idempotent — running twice creates no duplicate sessions', function ():
     app(SyncSessions::class)->handle('cookie');
     app(SyncSessions::class)->handle('cookie');
 
-    expect(\DB::table('gaming_sessions')->count())->toBe(1);
+    expect(DB::table('gaming_sessions')->count())->toBe(1);
 });
 
 it('dispatches GameStarted when first session is inserted', function (): void {
@@ -96,7 +97,7 @@ it('does not dispatch GameStarted when game already had sessions', function (): 
     Event::fake([GameStarted::class]);
 
     $game = makeGameWithIdentifier();
-    $session = new \App\Modules\Gaming\Models\PlaySession;
+    $session = new PlaySession;
     $session->gaming_game_id = $game->id;
     $session->started_at = '2026-10-01 10:00:00';
     $session->ended_at = '2026-10-01 11:00:00';

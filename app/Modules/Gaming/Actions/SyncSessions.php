@@ -13,6 +13,7 @@ use App\Modules\Gaming\Events\GameStarted;
 use App\Modules\Gaming\Models\Game;
 use App\Modules\Gaming\Models\PlaySession;
 use App\Modules\Gaming\Services\PsTimeTrackerScraper;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -80,6 +81,12 @@ final readonly class SyncSessions
                     $inserted = DB::table('gaming_sessions')->insertOrIgnore($rows);
                     $created += $inserted;
                     $skipped += count($rows) - $inserted;
+
+                    if ($inserted > 0) {
+                        $maxStartedAt = $game->sessions()->max('started_at');
+                        $game->last_session_at = is_string($maxStartedAt) ? CarbonImmutable::parse($maxStartedAt) : null;
+                        $game->save();
+                    }
 
                     if ($existingCount === 0 && $inserted > 0) {
                         $firstSession = $game->sessions()->oldest('started_at')->first();

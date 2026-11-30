@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono'
 import type { DefineComponent } from 'vue'
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
+import VueApexCharts from 'vue3-apexcharts'
 
 const pages = import.meta.glob<{ default: DefineComponent }>('./Modules/**/Pages/**/*.vue', { eager: true })
 
@@ -17,6 +18,7 @@ createInertiaApp({
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })
             .use(plugin)
+            .use(VueApexCharts)
             .mount(el)
     },
     progress: {

@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $session_count
  * @property int|null $avg_session_minutes
  * @property CarbonImmutable|null $last_played_on
+ * @property CarbonImmutable|null $last_session_at
  * @property int $trophy_count
  * @property int $trophy_earned_count
  * @property int $completion_percentage
@@ -78,6 +79,7 @@ final class Game extends Model
             'trophy_earned' => 'array',
             'trophy_defined' => 'array',
             'last_played_on' => 'immutable_date',
+            'last_session_at' => 'immutable_datetime',
             'trophies_synced_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
             'hours' => 'float',
