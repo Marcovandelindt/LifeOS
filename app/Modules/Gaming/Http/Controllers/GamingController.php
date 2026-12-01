@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Gaming\Http\Controllers;
 
+use App\Modules\Gaming\Actions\CalculateGameStats;
 use App\Modules\Gaming\Actions\UpdateGame;
 use App\Modules\Gaming\Data\GameData;
 use App\Modules\Gaming\Data\PlaySessionData;
@@ -31,6 +32,7 @@ final readonly class GamingController
         private HoursPerMonth $hoursPerMonth,
         private SessionsPerWeekday $sessionsPerWeekday,
         private TrophiesPerMonth $trophiesPerMonth,
+        private CalculateGameStats $calculateGameStats,
     ) {}
 
     public function index(Request $request): Response
@@ -70,6 +72,7 @@ final readonly class GamingController
             'game' => GameData::from($game),
             'trophies' => TrophyData::collect($game->trophies),
             'sessions' => PlaySessionData::collect($game->sessions),
+            'stats' => $this->calculateGameStats->handle($game),
         ]);
     }
 

@@ -2,13 +2,16 @@
     import AppLayout from '@/Layouts/AppLayout.vue'
     import UiButton from '@/Components/Ui/UiButton.vue'
     import UiCard from '@/Components/Ui/UiCard.vue'
+    import UiChart from '@/Components/Ui/UiChart.vue'
     import UiTabs from '@/Components/Ui/UiTabs.vue'
+    import UiTooltip from '@/Components/Ui/UiTooltip.vue'
     import { Link, router } from '@inertiajs/vue3'
     import { computed, ref } from 'vue'
 
     type GameData = App.Modules.Gaming.Data.GameData
     type TrophyData = App.Modules.Gaming.Data.TrophyData
     type PlaySessionData = App.Modules.Gaming.Data.PlaySessionData
+    type GameStatsData = App.Modules.Gaming.Data.GameStatsData
 
     defineOptions({ layout: AppLayout })
 
@@ -16,12 +19,14 @@
         game: GameData
         trophies: TrophyData[]
         sessions: PlaySessionData[]
+        stats: GameStatsData
     }>()
 
     const tabs = [
         { value: 'overview', label: 'Overview' },
         { value: 'trophies', label: 'Trophies' },
         { value: 'sessions', label: 'Sessions' },
+        { value: 'stats', label: 'Stats' },
     ]
 
     function formatDuration(minutes: number): string {
@@ -70,6 +75,31 @@
                 },
             },
         )
+    }
+
+    function formatSessionTooltip(dateStr: string | null, durationMinutes: number | null): string {
+        if (!dateStr) return ''
+        const start = new Date(dateStr)
+        const date = start.toLocaleDateString('en-GB', {
+            timeZone: 'Europe/Amsterdam',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        })
+        const startTime = start.toLocaleTimeString('en-GB', {
+            timeZone: 'Europe/Amsterdam',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+        if (durationMinutes === null) return `${date}, ${startTime}`
+        const end = new Date(start.getTime() + durationMinutes * 60 * 1000)
+        const endTime = end.toLocaleTimeString('en-GB', {
+            timeZone: 'Europe/Amsterdam',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+        return `${date}, ${startTime} – ${endTime}`
     }
 
     function formatDate(dateStr: string | null): string {
@@ -262,6 +292,119 @@
                         <span class="session-row__duration">{{ formatDuration(session.durationMinutes) }}</span>
                         <span class="session-row__platform">{{ session.platform }}</span>
                     </div>
+                </div>
+            </template>
+            <template #stats>
+                <div class="game-stats">
+                    <UiCard>
+                        <h2 class="game-show__section-title">Sessions</h2>
+
+                        <p v-if="sessions.length === 0" class="game-show__empty">No sessions recorded yet.</p>
+
+                        <template v-else>
+                            <div class="game-stats__kpis">
+                                <UiTooltip
+                                    :content="
+                                        formatSessionTooltip(stats.shortestSessionAt, stats.shortestSessionMinutes)
+                                    "
+                                >
+                                    <div class="game-stats__kpi" tabindex="0">
+                                        <span class="game-stats__kpi-value">
+                                            {{
+                                                stats.shortestSessionMinutes !== null
+                                                    ? formatDuration(stats.shortestSessionMinutes)
+                                                    : '—'
+                                            }}
+                                        </span>
+                                        <span class="game-stats__kpi-label">Shortest</span>
+                                    </div>
+                                </UiTooltip>
+                                <div class="game-stats__kpi">
+                                    <span class="game-stats__kpi-value">
+                                        {{
+                                            stats.avgSessionMinutes !== null
+                                                ? formatDuration(stats.avgSessionMinutes)
+                                                : '—'
+                                        }}
+                                    </span>
+                                    <span class="game-stats__kpi-label">Average</span>
+                                </div>
+                                <UiTooltip
+                                    :content="formatSessionTooltip(stats.longestSessionAt, stats.longestSessionMinutes)"
+                                >
+                                    <div class="game-stats__kpi" tabindex="0">
+                                        <span class="game-stats__kpi-value">
+                                            {{
+                                                stats.longestSessionMinutes !== null
+                                                    ? formatDuration(stats.longestSessionMinutes)
+                                                    : '—'
+                                            }}
+                                        </span>
+                                        <span class="game-stats__kpi-label">Longest</span>
+                                    </div>
+                                </UiTooltip>
+                            </div>
+
+                            <div class="game-stats__charts">
+                                <div class="game-stats__chart-block">
+                                    <p class="game-stats__chart-title">Hours per month</p>
+                                    <UiChart
+                                        type="bar"
+                                        :labels="stats.hoursPerMonth.labels"
+                                        :values="stats.hoursPerMonth.values"
+                                        :height="160"
+                                    />
+                                </div>
+                                <div class="game-stats__chart-block">
+                                    <p class="game-stats__chart-title">Sessions by day</p>
+                                    <UiChart
+                                        type="bar"
+                                        :labels="stats.weekdayActivity.labels"
+                                        :values="stats.weekdayActivity.values"
+                                        :height="160"
+                                    />
+                                </div>
+                            </div>
+                        </template>
+                    </UiCard>
+
+                    <UiCard v-if="game.trophyCount > 0">
+                        <h2 class="game-show__section-title">Trophies</h2>
+
+                        <div class="game-stats__kpis">
+                            <div class="game-stats__kpi">
+                                <span class="game-stats__kpi-value">{{ stats.trophiesPerHour.toFixed(2) }}</span>
+                                <span class="game-stats__kpi-label">per hour</span>
+                            </div>
+                        </div>
+
+                        <div class="game-stats__trophy-cols">
+                            <div v-if="stats.rarityDistribution.labels.length > 0">
+                                <p class="game-stats__chart-title">Earned by rarity</p>
+                                <UiChart
+                                    type="donut"
+                                    :labels="stats.rarityDistribution.labels"
+                                    :values="stats.rarityDistribution.values"
+                                    :height="220"
+                                />
+                            </div>
+
+                            <div v-if="stats.hardestEarnedTrophies.length > 0">
+                                <p class="game-stats__chart-title">Hardest earned</p>
+                                <div class="hardest-trophy-list">
+                                    <div
+                                        v-for="trophy in stats.hardestEarnedTrophies"
+                                        :key="trophy.name"
+                                        class="hardest-trophy"
+                                        :class="`hardest-trophy--${trophy.type}`"
+                                    >
+                                        <span class="hardest-trophy__name">{{ trophy.name }}</span>
+                                        <span class="hardest-trophy__rate">{{ trophy.earnedRate.toFixed(1) }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </UiCard>
                 </div>
             </template>
         </UiTabs>
